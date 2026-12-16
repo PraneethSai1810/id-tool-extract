@@ -209,6 +209,12 @@ export default function UploadForm({ onFilesSelected, disabled, progress }) {
       <p className="text-center text-xs text-slate">
         Each document is processed securely, one at a time.
       </p>
+      <p className="rounded-xl border border-brass/20 bg-brass/5 px-3 py-3 text-xs leading-5 text-slate">
+        <span className="font-semibold text-ink">DOB reminder:</span> If the
+        full DOB is not available, the system will use 01/01/YYYY based on the
+        year shown on the ID proof to calculate age. Please check before
+        uploading.
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import csv
 import calendar
 import os
+import re
 import tempfile
 from datetime import date, datetime
 
@@ -38,11 +39,16 @@ def _parse_date(value: str | None) -> date | None:
     if not value:
         return None
 
+    value = value.strip()
     for date_format in DOB_FORMATS:
         try:
-            return datetime.strptime(value.strip(), date_format).date()
+            return datetime.strptime(value, date_format).date()
         except ValueError:
             continue
+
+    year_match = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", value)
+    if year_match:
+        return date(int(year_match.group(1)), 1, 1)
 
     return None
 
