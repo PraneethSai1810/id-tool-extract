@@ -1,18 +1,40 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1C2B4A;
-  --color-passport: #2F5D9F;
-  --color-stamp: #3F7A5C;
-  --color-paper: #FAF7F0;
-  --color-slate: #47505F;
-  --color-stamp-red: #C2401C;
+  --color-ink: #17283B;
+  --color-passport: #294B61;
+  --color-stamp: #3C735C;
+  --color-paper: #F4F1E9;
+  --color-slate: #65717D;
+  --color-stamp-red: #A74F45;
+  --color-brass: #B38D53;
+  --color-surface: #FFFEFB;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--color-paper);
   font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brass) 70%, white);
+  outline-offset: 3px;
 }

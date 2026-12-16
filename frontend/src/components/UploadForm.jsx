@@ -1,8 +1,18 @@
 import { useRef, useState } from "react";
 
+function formatFileSize(size) {
+  if (size < 1024 * 1024) {
+    return `${Math.max(1, Math.round(size / 1024))} KB`;
+  }
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export default function UploadForm({ onFilesSelected, disabled, progress }) {
   const inputRef = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const progressPercent = progress
+    ? Math.round((progress.current / progress.total) * 100)
+    : 0;
 
   const handleFileChange = (e) => {
     const selected = Array.from(e.target.files || []);
@@ -19,7 +29,7 @@ export default function UploadForm({ onFilesSelected, disabled, progress }) {
   };
 
   return (
-    <div className="w-full flex flex-col gap-3">
+    <div className="flex w-full flex-col gap-4">
       <input
         ref={inputRef}
         type="file"
@@ -30,26 +40,81 @@ export default function UploadForm({ onFilesSelected, disabled, progress }) {
         className="hidden"
       />
 
-      <button
-        onClick={() => inputRef.current?.click()}
-        disabled={disabled}
-        className="w-full py-4 px-4 text-lg font-medium rounded-xl border-2 border-dashed border-passport/40 text-passport active:bg-passport/5 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
-      >
-        {selectedFiles.length > 0 ? "+ Add more files" : "+ Choose ID files"}
-      </button>
+      <div className="rounded-2xl border border-dashed border-brass/50 bg-paper/70 p-4 sm:p-5">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={disabled}
+          className="group flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl px-4 py-5 text-center transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-passport shadow-sm transition-transform group-hover:-translate-y-0.5">
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"
+              />
+            </svg>
+          </span>
+          <span className="font-semibold text-ink">
+            {selectedFiles.length > 0 ? "Add more documents" : "Choose ID documents"}
+          </span>
+          <span className="text-sm text-slate">
+            Select several files at once; review them before scanning
+          </span>
+        </button>
+        <p className="mt-2 text-center text-xs text-slate/80">
+          JPG, PNG, WEBP, HEIC, or PDF · Up to 10 MB per file
+        </p>
+      </div>
 
       {selectedFiles.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-xl border border-black/5 bg-paper p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate">
-            {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"} selected
-          </p>
-          <ul className="flex max-h-40 flex-col gap-2 overflow-y-auto">
+        <div className="overflow-hidden rounded-2xl border border-ink/10 bg-surface">
+          <div className="flex items-center justify-between border-b border-ink/5 px-4 py-3">
+            <p className="text-sm font-semibold text-ink">
+              Ready to scan
+            </p>
+            <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-slate">
+              {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <ul className="flex max-h-52 flex-col divide-y divide-ink/5 overflow-y-auto">
             {selectedFiles.map((file, index) => (
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-                className="flex items-center justify-between gap-2 text-sm text-ink"
+                className="flex items-center justify-between gap-3 px-4 py-3"
               >
-                <span className="min-w-0 break-all">{file.name}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper text-brass">
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M7 3.75h6l4.25 4.5v12H7a2 2 0 01-2-2v-12a2.5 2.5 0 012-2.5zM13 4v5h4M8.5 13h7M8.5 16h7"
+                    />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {file.name}
+                  </span>
+                  <span className="text-xs text-slate">
+                    {formatFileSize(file.size)}
+                  </span>
+                </span>
                 <button
                   type="button"
                   onClick={() =>
@@ -59,9 +124,22 @@ export default function UploadForm({ onFilesSelected, disabled, progress }) {
                   }
                   disabled={disabled}
                   aria-label={`Remove ${file.name}`}
-                  className="shrink-0 rounded-lg px-2 py-1 text-stamp-red/70 active:bg-stamp-red/10 disabled:opacity-50"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate transition-colors hover:bg-stamp-red/10 hover:text-stamp-red disabled:opacity-50"
                 >
-                  ✕
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 6l12 12M18 6L6 18"
+                    />
+                  </svg>
                 </button>
               </li>
             ))}
@@ -69,21 +147,67 @@ export default function UploadForm({ onFilesSelected, disabled, progress }) {
         </div>
       )}
 
+      {progress && (
+        <div
+          className="rounded-2xl bg-ink px-4 py-4 text-white shadow-sm"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-brass border-t-transparent" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">
+                Scanning document {progress.current} of {progress.total}
+              </span>
+              <span className="block truncate text-xs text-white/65">
+                {progress.fileName}
+              </span>
+            </span>
+            <span className="text-sm font-semibold text-brass">
+              {progressPercent}%
+            </span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-brass transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={handleScan}
         disabled={disabled || selectedFiles.length === 0}
-        className="w-full min-h-14 rounded-xl bg-passport py-4 text-lg font-semibold text-white shadow-sm transition-all active:bg-ink active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-passport px-5 py-4 text-base font-semibold text-white shadow-sm transition hover:bg-ink active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-slate disabled:shadow-none"
       >
         {disabled
           ? "Scanning..."
-          : `Scan ${selectedFiles.length} file${selectedFiles.length === 1 ? "" : "s"}`}
+          : selectedFiles.length > 0
+          ? `Scan ${selectedFiles.length} document${selectedFiles.length === 1 ? "" : "s"}`
+          : "Select documents to continue"}
+        {!disabled && selectedFiles.length > 0 && (
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M5 12h14m-6-6l6 6-6 6"
+            />
+          </svg>
+        )}
       </button>
 
-      <p className="text-center text-sm text-slate/60" aria-live="polite">
-        {progress
-          ? `Processing ${progress.current} of ${progress.total}: ${progress.fileName}`
-          : "Choose one or more files, then press Scan. Files are scanned one at a time."}
+      <p className="text-center text-xs text-slate">
+        Each document is processed securely, one at a time.
       </p>
     </div>
   );
