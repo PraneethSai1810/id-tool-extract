@@ -19,7 +19,9 @@ export default function ScannedList({ entries, onRemove }) {
         >
           <div className="flex flex-col">
             <span className="font-medium text-ink text-sm">
-              {entry.title} {entry.full_name || `${entry.given_name || ""} ${entry.surname || ""}`.trim()}
+              {[entry.title, entry.first_name, entry.last_name]
+                .filter(Boolean)
+                .join(" ")}
             </span>
             <span className="text-xs text-slate">
               {entry.document_type} · {entry.gender || "—"} · {entry.dob || "—"}

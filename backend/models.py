@@ -11,9 +11,8 @@ class Gender(str, Enum):
 
 class ExtractedID(BaseModel):
     document_type: Optional[str] = None
-    full_name: Optional[str] = None
-    given_name: Optional[str] = None
-    surname: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     id_number: Optional[str] = None
     dob: Optional[str] = None
     gender: Optional[Gender] = None

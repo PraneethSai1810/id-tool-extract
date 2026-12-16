@@ -15,10 +15,12 @@ function App() {
   const APP_PASSWORD = "NSVR@AnilKumar2026";
 
   const [tripId, setTripId] = useState(null);
+  const [travelDate, setTravelDate] = useState("");
   const [entries, setEntries] = useState([]);
   const [startingGroup, setStartingGroup] = useState(false);
   const [showWakeMessage, setShowWakeMessage] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(null);
   const [error, setError] = useState(null);
   const [lastFinishedTripId, setLastFinishedTripId] = useState(null);
   const [lastFinishedCount, setLastFinishedCount] = useState(0);
@@ -49,7 +51,7 @@ function App() {
   }, 3000);
 
   try {
-    const data = await startGroup();
+    const data = await startGroup(travelDate);
 
     setTripId(data.trip_id);
     setEntries([]);
@@ -65,21 +67,46 @@ function App() {
   }
 };
 
-  const handleFileSelected = async (file) => {
+  const handleFilesSelected = async (files) => {
+    if (files.length === 0) return;
+
     setLoading(true);
     setError(null);
+    const failedFiles = [];
+    let scannedCount = 0;
+
     try {
-      const data = await extractIdDetails(file, tripId);
-      setEntries((prev) => [...prev, data]);
-    } catch (err) {
-      const message = err.message?.includes("502")
-        ? "Couldn't read that ID clearly — try a sharper photo or better lighting."
-        : err.message?.includes("Failed to fetch")
-        ? "Connection issue — check your internet and try again."
-        : "That scan failed. Try uploading it again.";
-      setError(message);
-      console.error(err);
+      for (const [index, file] of files.entries()) {
+        setProcessingProgress({
+          current: index + 1,
+          total: files.length,
+          fileName: file.name,
+        });
+
+        try {
+          const data = await extractIdDetails(file, tripId);
+          setEntries((prev) => [...prev, data]);
+          scannedCount += 1;
+        } catch (err) {
+          const message =
+            err.message?.includes("502") ||
+            err.message?.includes("Couldn't extract details")
+              ? "Couldn't read this ID clearly — try a sharper photo or better lighting."
+              : err.message?.includes("Failed to fetch")
+              ? "Connection issue — check your internet and try again."
+              : "That scan failed. Try uploading it again.";
+          failedFiles.push(`${file.name}: ${message}`);
+          console.error(`Failed to scan ${file.name}`, err);
+        }
+      }
+
+      if (failedFiles.length > 0) {
+        setError(
+          `${scannedCount} of ${files.length} files scanned. The following failed:\n${failedFiles.join("\n")}`
+        );
+      }
     } finally {
+      setProcessingProgress(null);
       setLoading(false);
     }
   };
@@ -97,6 +124,7 @@ function App() {
       setLastFinishedTripId(tripId);
       setLastFinishedCount(entries.length);
       setTripId(null);
+      setTravelDate("");
       setEntries([]);
     } catch (err) {
       setError("Couldn't finish the group. Try again.");
@@ -252,6 +280,19 @@ function App() {
         <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6">
           {!tripId ? (
             <div className="flex flex-col gap-3">
+  <div className="flex flex-col gap-2">
+    <label htmlFor="travel-date" className="text-sm font-medium text-ink">
+      Date of travel (optional)
+    </label>
+    <input
+      id="travel-date"
+      type="date"
+      value={travelDate}
+      onChange={(e) => setTravelDate(e.target.value)}
+      disabled={startingGroup}
+      className="w-full rounded-xl border border-black/10 px-4 py-3 text-ink outline-none focus:border-passport"
+    />
+  </div>
   <button
     onClick={handleStartGroup}
     disabled={startingGroup}
@@ -282,9 +323,15 @@ function App() {
 </div>
           ) : (
             <div className="flex flex-col gap-4">
+              {travelDate && (
+                <p className="text-sm text-slate">
+                  Travel date: {travelDate}
+                </p>
+              )}
               <UploadForm
-                onFileSelected={handleFileSelected}
+                onFilesSelected={handleFilesSelected}
                 disabled={loading}
+                progress={processingProgress}
               />
 
               {loading && (
@@ -349,7 +396,7 @@ function App() {
         {/* Error */}
         {error && (
           <div className="mt-4 p-4 bg-white border border-stamp-red/30 rounded-xl">
-            <p className="text-base text-stamp-red font-medium text-center">
+            <p className="text-base text-stamp-red font-medium text-center whitespace-pre-line">
               {error}
             </p>
           </div>

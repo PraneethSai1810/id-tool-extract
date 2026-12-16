@@ -8,6 +8,8 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
+from name_utils import split_name_at_last_space
+
 
 load_dotenv()
 
@@ -141,13 +143,18 @@ def extract_id_details(file_bytes: bytes, mime_type: str) -> dict:
                 "Gemini extraction failed after retry."
             ) from e
 
+    if data.get("given_name") or data.get("surname"):
+        first_name = data.get("given_name")
+        last_name = data.get("surname")
+    else:
+        first_name, last_name = split_name_at_last_space(data.get("full_name"))
+
     gender = data.get("gender")
 
     return {
         "document_type": data.get("document_type"),
-        "full_name": data.get("full_name"),
-        "given_name": data.get("given_name"),
-        "surname": data.get("surname"),
+        "first_name": first_name,
+        "last_name": last_name,
         "id_number": data.get("id_number"),
         "dob": data.get("dob"),
         "gender": gender,

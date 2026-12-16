@@ -1,6 +1,7 @@
 import uuid
 import logging
 import os
+from datetime import date
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -53,7 +54,7 @@ def startup():
 
 
 @app.post("/group/start", response_model=GroupStartResponse)
-def start_group():
+def start_group(travel_date: date | None = None):
     trip_id = str(uuid.uuid4())
 
     with engine.begin() as connection:
@@ -61,6 +62,7 @@ def start_group():
             insert(groups).values(
                 trip_id=trip_id,
                 status="open",
+                travel_date=travel_date,
             )
         )
 
@@ -172,9 +174,8 @@ async def extract(
                 title=extracted.get("title"),
                 document_type=extracted.get("document_type"),
                 id_number=extracted.get("id_number"),
-                full_name=extracted.get("full_name"),
-                given_name=extracted.get("given_name"),
-                surname=extracted.get("surname"),
+                first_name=extracted.get("first_name"),
+                last_name=extracted.get("last_name"),
                 dob=extracted.get("dob"),
                 gender=extracted.get("gender"),
                 issue_date=extracted.get("issue_date"),
@@ -191,7 +192,7 @@ def download_csv(trip_id: str):
     # Check group exists and is finished
     with engine.connect() as connection:
         group = connection.execute(
-            select(groups.c.status)
+            select(groups.c.status, groups.c.travel_date)
             .where(groups.c.trip_id == trip_id)
         ).first()
 
@@ -222,7 +223,7 @@ def download_csv(trip_id: str):
         )
 
     # Create temporary CSV
-    csv_path = create_csv_file(trip_id, rows)
+    csv_path = create_csv_file(trip_id, rows, group.travel_date)
 
     return FileResponse(
         csv_path,

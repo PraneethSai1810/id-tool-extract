@@ -1,6 +1,12 @@
 const API_BASE_URL = "https://id-tool-extract-1.onrender.com";
-export async function startGroup() {
-  const response = await fetch(`${API_BASE_URL}/group/start`, { method: "POST" });
+//const API_BASE_URL = "http://127.0.0.1:8000";
+export async function startGroup(travelDate) {
+  const query = travelDate
+    ? `?travel_date=${encodeURIComponent(travelDate)}`
+    : "";
+  const response = await fetch(`${API_BASE_URL}/group/start${query}`, {
+    method: "POST",
+  });
   if (!response.ok) throw new Error("Failed to start group");
   return response.json();
 }
